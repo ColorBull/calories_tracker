@@ -105,6 +105,13 @@
       <h3>כלל השלמת מטרה</h3>
       <label>טווח סטייה מותר בקלוריות (±%)<input type="number" name="tolerance" min="0" max="50" step="1" required></label>
       <label class="check"><input type="checkbox" name="requireProtein"> לדרוש גם הגעה ליעד החלבון</label>
+      <h3>גיבוי ושחזור</h3>
+      <p class="hint">הנתונים נשמרים רק בדפדפן הזה. מומלץ לשמור קובץ גיבוי מדי פעם.</p>
+      <div class="actions backup">
+        <button type="button" class="btn" id="exportData">⬇️ הורד גיבוי</button>
+        <label class="btn" for="importFile">⬆️ שחזר מגיבוי</label>
+        <input type="file" id="importFile" accept="application/json,.json" class="sr-only">
+      </div>
       <p class="error" id="setError" role="alert"></p>
       <div class="actions">
         <button type="button" class="btn ghost" id="resetDefaults">ברירת מחדל</button>

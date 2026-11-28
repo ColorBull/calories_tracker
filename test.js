@@ -26,4 +26,10 @@ assert.strictEqual(L.dayStatus(meals, '2026-11-28', { ...t, protein: 160 }), 're
 assert.strictEqual(L.dayStatus(meals, '2026-11-28', { ...t, protein: 160, requireProtein: false }), 'green');
 assert.strictEqual(L.isGoalMet({ calories: 3300, protein: 200 }, t), false); // too far over
 
+const backup = L.parseBackup(JSON.stringify({ targets: { protein: 160 }, meals: [{ date: '2026-01-02', time: '10:00', name: 'a', calories: 100 }] }));
+assert.strictEqual(backup.targets.protein, 160);
+assert.strictEqual(backup.meals.length, 1);
+assert.throws(() => L.parseBackup('{bad'));
+assert.throws(() => L.parseBackup('{"foo":1}'));
+
 console.log('all tests passed');

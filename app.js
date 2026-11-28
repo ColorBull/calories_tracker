@@ -69,13 +69,20 @@ function dayStatus(meals, date, targets) {
   return isGoalMet(t, targets) ? 'green' : 'red';
 }
 
+// Validates an imported backup file; throws on anything that isn't one of ours.
+function parseBackup(text) {
+  const data = JSON.parse(text);
+  if (!data || typeof data !== 'object' || !Array.isArray(data.meals)) throw new Error('not a backup');
+  return { targets: sanitizeTargets(data.targets), meals: sanitizeMeals(data.meals) };
+}
+
 const pad = (n) => String(n).padStart(2, '0');
 const toISODate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const toTime = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const parseISODate = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 
 if (typeof module !== 'undefined') {
-  module.exports = { DEFAULT_TARGETS, calcCalories, sanitizeTargets, sanitizeMeals, totalsFor, isGoalMet, dayStatus, toISODate };
+  module.exports = { DEFAULT_TARGETS, calcCalories, sanitizeTargets, sanitizeMeals, totalsFor, isGoalMet, dayStatus, toISODate, parseBackup };
 }
 
 /* ---------- Storage ---------- */
@@ -322,6 +329,31 @@ if (typeof document !== 'undefined') {
     }
     state.targets = sanitizeTargets({ ...raw, requireProtein: f.requireProtein.checked });
     save(KEY_TARGETS, state.targets);
+    $('settingsDialog').close();
+    render();
+  });
+
+  /* ----- Backup ----- */
+  $('exportData').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ app: 'calories_tracker', version: 1, targets: state.targets, meals: state.meals }, null, 2)],
+      { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `calories-backup-${toISODate(new Date())}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  $('importFile').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = ''; // allow re-selecting the same file
+    if (!file) return;
+    let data;
+    try { data = parseBackup(await file.text()); }
+    catch { $('setError').textContent = 'הקובץ אינו קובץ גיבוי תקין.'; return; }
+    if (!confirm(`לשחזר ${data.meals.length} ארוחות ויעדים מהגיבוי? הנתונים הנוכחיים יוחלפו.`)) return;
+    if (!save(KEY_MEALS, data.meals) || !save(KEY_TARGETS, data.targets)) return;
+    state.meals = data.meals;
+    state.targets = data.targets;
     $('settingsDialog').close();
     render();
   });
