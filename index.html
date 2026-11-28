@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1419">
+  <title>מעקב קלוריות</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>מעקב קלוריות</h1>
+    <button type="button" class="btn ghost" id="openSettings" aria-haspopup="dialog">⚙️ הגדרות</button>
+  </header>
+
+  <main>
+    <!-- Home -->
+    <section id="view-home" class="view" aria-labelledby="homeTitle">
+      <div class="date-row">
+        <button type="button" class="btn icon" id="prevDay" aria-label="יום קודם">›</button>
+        <label class="date-pick">
+          <span class="sr-only">תאריך</span>
+          <input type="date" id="homeDate">
+        </label>
+        <button type="button" class="btn icon" id="nextDay" aria-label="יום הבא">‹</button>
+      </div>
+      <h2 id="homeTitle" class="sr-only">סיכום יומי</h2>
+      <div id="homeSummary"></div>
+      <h3 class="section-title">ארוחות</h3>
+      <ul id="homeMeals" class="meal-list"></ul>
+    </section>
+
+    <!-- Calendar -->
+    <section id="view-calendar" class="view" hidden aria-labelledby="calTitle">
+      <div class="cal-head">
+        <button type="button" class="btn icon" id="prevMonth" aria-label="חודש קודם">›</button>
+        <h2 id="calTitle"></h2>
+        <button type="button" class="btn icon" id="nextMonth" aria-label="חודש הבא">‹</button>
+      </div>
+      <p class="rule" id="ruleText"></p>
+      <div class="legend">
+        <span><i class="dot green"></i>הושלמה המטרה</span>
+        <span><i class="dot red"></i>לא הושלמה המטרה</span>
+        <span><i class="dot neutral"></i>אין רישומים</span>
+      </div>
+      <div class="cal-grid weekdays" aria-hidden="true">
+        <span>א׳</span><span>ב׳</span><span>ג׳</span><span>ד׳</span><span>ה׳</span><span>ו׳</span><span>ש׳</span>
+      </div>
+      <div class="cal-grid" id="calGrid" role="grid"></div>
+      <div id="dayDetail" class="card" hidden>
+        <div class="detail-head">
+          <h3 id="detailTitle"></h3>
+          <button type="button" class="btn primary small" id="detailAdd">+ הוסף ארוחה ליום זה</button>
+        </div>
+        <div id="detailSummary"></div>
+        <ul id="detailMeals" class="meal-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <div class="add-bar" id="addBar">
+    <button type="button" class="btn primary wide" id="openAdd">+ הוסף ארוחה</button>
+  </div>
+
+  <nav class="bottomnav" aria-label="ניווט ראשי">
+    <button type="button" data-view="home" class="active" aria-current="page">🏠<span>מסך הבית</span></button>
+    <button type="button" data-view="calendar">📅<span>לוח שנה</span></button>
+  </nav>
+
+  <!-- Add meal -->
+  <dialog id="addDialog" aria-labelledby="addTitle">
+    <form id="addForm" method="dialog" novalidate>
+      <h2 id="addTitle">הוסף ארוחה</h2>
+      <div class="presets" id="presets" aria-label="ארוחות מהירות"></div>
+      <div class="grid2">
+        <label>תאריך<input type="date" name="date" required></label>
+        <label>שעה<input type="time" name="time" required></label>
+      </div>
+      <label>מה אכלתי<input type="text" name="name" required maxlength="80" placeholder="למשל: חזה עוף ואורז"></label>
+      <div class="grid3">
+        <label>חלבון (ג׳)<input type="number" name="protein" min="0" step="0.1" inputmode="decimal" value="0"></label>
+        <label>פחמימה (ג׳)<input type="number" name="carbs" min="0" step="0.1" inputmode="decimal" value="0"></label>
+        <label>שומן (ג׳)<input type="number" name="fat" min="0" step="0.1" inputmode="decimal" value="0"></label>
+      </div>
+      <label>קלוריות (kcal)<input type="number" name="calories" min="0" step="1" inputmode="numeric" value="0"></label>
+      <p class="hint" id="calcHint" aria-live="polite"></p>
+      <p class="error" id="addError" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="btn ghost" data-close>ביטול</button>
+        <button type="submit" class="btn primary">שמור</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Settings -->
+  <dialog id="settingsDialog" aria-labelledby="setTitle">
+    <form id="settingsForm" method="dialog" novalidate>
+      <h2 id="setTitle">הגדרות יעדים יומיים</h2>
+      <div class="grid2">
+        <label>קלוריות (kcal)<input type="number" name="calories" min="1" step="1" required></label>
+        <label>חלבון (ג׳)<input type="number" name="protein" min="0" step="1" required></label>
+        <label>שומן (ג׳)<input type="number" name="fat" min="0" step="1" required></label>
+        <label>פחמימה (ג׳)<input type="number" name="carbs" min="0" step="1" required></label>
+      </div>
+      <h3>כלל השלמת מטרה</h3>
+      <label>טווח סטייה מותר בקלוריות (±%)<input type="number" name="tolerance" min="0" max="50" step="1" required></label>
+      <label class="check"><input type="checkbox" name="requireProtein"> לדרוש גם הגעה ליעד החלבון</label>
+      <p class="error" id="setError" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="resetDefaults">ברירת מחדל</button>
+        <button type="button" class="btn ghost" data-close>ביטול</button>
+        <button type="submit" class="btn primary">שמור</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
